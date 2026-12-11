@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "DgcgX4oJYLd", "tracker": "XYUEN 竞对", "competitor": "bridgingexcellence_edu", "caption": "补习老师的日常生活长怎样.....\n\n#展优教育 #槟城中学补习  #SungaiAra #Jelutong", "transcript": "Lier", "brk": "Hook类型: 身份共鸣\n结构: 日常场景引入 → 老师出场 → 互动结尾\n为什么火: 真实展现补习老师的生活状态，拉近与学生和家长的距离。\n改编角度: 可以结合自媒体人日常，盘点做内容创业者的真实一天引起同行共鸣。", "my": "很多人以为我们做自媒体的每天就是对着镜头随便聊聊，其实真实的一天远比你想的要琐碎。早上八点不到，我习惯先把今天要更新的主题重新梳理一遍，把那些晦涩难懂的专业词汇，换成大家一听就懂的大白话。下午大部分时间其实都在反复推敲脚本的逻辑，有时候为了找到一个贴切的生活案例，得翻好几本资料或者看上几十条同行的视频。到了晚上剪辑的时候，更是对细节的反复打磨，字幕的位置、语速的节奏、甚至一个词的语气都要来回调整好几次。做内容从来没有什么一夜爆红的捷径，靠的就是每天把这些看似不起眼的小事重复做好。如果你也对做自媒体感兴趣，不妨点个关注，我们一起摸索。", "tags": "展优教育, 槟城中学补习, SungaiAra, Jelutong", "bait": false, "type": "Video", "likes": 132, "comments": 0, "er": 25.34, "followers": 521, "date": "2026-12-02", "url": "https://www.instagram.com/p/DgcgX4oJYLd/", "video": true, "ratio": 0, "score": 25.34, "status": "未处理", "x": 2.5}, {"id": "DfKMBHAvpxd", "tracker": "XYUEN 竞对", "competitor": "bridgingexcellence_edu", "caption": "槟城家长，明年补习要安排，能省的当然也要拿！🔥\n\n展优2027招生，三大福利给到满👇\n\n💰 首个月学费最高扣25%，RM90报名费直接免！\n兄弟姐妹一起报名，符合条件还能叠加优惠！\n\n📚 放学了，爸爸妈妈还没放工？\n可以先安排孩子来免费的Student Lounge做功课、温习，接送时间一起安排好。\n\n🎁 朋友也在找补习？\n每成功推荐一科，可获RM25学费回扣！还有回馈大抽奖，详情稍后公布！\n\n我们专教中学，全部实体小班，每班最多20位。\n想了解老师怎样教、环境适不适合？带孩子来开放日，亲自看看再决定！\n\n📍 Sungai Ara｜Jelutong\n两间分行名额有限，先到先得！\n\n📲 现在就WhatsApp我们，问课程、查班位、预约开放日！\n👉 https://wa.me/60103745123\n\n早鸟优惠至2026年12月31日，仅限新生。学费折扣依报读方案而定，只限首月，教材费另计。推荐回扣于朋友连续缴费的第3个月适用。\n\n#展优教育 #槟城中学补习 #2027招生 #SungaiAra #Jelutong", "transcript": "新學年三大福利給他們冰塵的家長看這裡展遊教育只專注做中學補習只做實體小辦我們希望每位來到展遊的孩子都有機會被關注 被引導第一 學費優惠結價只要你吃新鮮第一個月學費則扣高達258千之外另外180千全免於的報名費符合兄弟姊妹優惠挑釁者還能結家每顆每月5塊錢的折扣第二 免費的自修空間孩子放學後可以過來中心做功課 溫習家長也可以安心工作也可以提前安排交通讓孩子放學後有個地方安頓第三 推薦有回扣還有回饋大抽獎每成功推薦一顆那你就可以獲得25令吉的學費回扣另外還有一個抽獎詳情我們在稍後公佈每班只限20位孫艾阿拉 哲律董兩間分行 名額有限先到先得現在馬上就立刻What's up 我們了解詳情一月開放日", "brk": "Hook类型: 痛点直击\n结构: 痛点切入 → 三大福利 → 行动呼吁\n为什么火: 精准击中槟城家长对中学补习的省钱与托管需求\n改编角度: 自媒体创业者招生可直接套用“限时福利+多重转化”模式", "my": "做自媒体拍视频最怕的是什么，是辛辛苦苦剪出来一条，播放量卡在两百动都不动。\n\n今天这期视频，我直接把我们团队一直在用的三个实操方法拆开讲给你听。\n\n第一步，抓前三秒的黄金钩子。不要一上来就自我介绍，直接抛出观众最关心的痛点。比如你在讲副业，开头就说普通人怎么用手机多赚一杯奶茶钱，画面配合你正在操作手机的特写，把人的注意力瞬间拉进来。\n\n第二步，内容要给具体步骤。很多朋友讲东西喜欢讲大道理，观众听完觉得很有道理，但不知道今天回去怎么做。你得把一个大目标拆成三步，第一步做什么，第二步避开什么坑，第三步怎么落地，用大白话讲清楚。\n\n第三步，结尾给一个明确的行动指引。不要说废话，直接告诉观众，如果你也遇到了同样的问题，把你的困惑打在评论区，我们一条条看。\n\n这三个步骤不难，关键在于你拍的时候要像跟朋友聊天一样自然。如果你最近做视频也遇到了瓶颈，点个关注，我们评论区接着交流。", "tags": "展优教育, 槟城中学补习, 2027招生, SungaiAra, Jelutong", "bait": false, "type": "Video", "likes": 72, "comments": 1, "er": 14.01, "followers": 521, "date": "2026-10-31", "url": "https://www.instagram.com/p/DfKMBHAvpxd/", "video": true, "ratio": 0, "score": 14.4, "status": "未处理", "x": 1.4}, {"id": "DfdtrvnvrEQ", "tracker": "XYUEN 竞对", "competitor": "bridgingexcellence_edu", "caption": "在展优上课，到底怎样？👀\n这次老师先不讲，听学生自己说！\n\n2027想来一起上课？私讯我们，看看科目和时间 😊\n\n📍 Sungai Ara｜Jelutong\n专教中学 · 100%实体小班\n\n#展优教育 #槟城中学补习 #2027招生", "transcript": "你來找女兒教育之前你有想過你會變怎樣嗎比不一樣他們會用真正適合你的孩子的方式去教他讓他能夠在考試的時候回答那個問題他們可以把很聲音 很難懂很難飛的理科知識把它轉化成非常簡單容易明白教書的時候也教得非常的生動所以真的大大提升了我理科的成績B1 他們是用小半字的老師要專注你的哪裡的不好你的哪裡的確定和優點他們考試前的時候需要一個地方讀書的時候他就可以隨時來Zeno還是有老師幫助我這個環境是可以讓我更容易focus因為他們三課講解的學科清除很耐心在我遇到不明白問題時他們會細心地回答我然後知道我明白為止所以這三個環境讓我感到舒適和清除我最要感謝的是BeezerBeezer不管是學業方面也好或者是他的工作經驗也好他都會跟我分享很多他在我比較配戰SBM這段時間給我不少的鼓勵已經肯定這邊老師都是很friendly然後環境也很舒服在這邊我不覺得只是好像十八百的在讀書而已反而是一個很有溫度的地方聽了他們講的那麼多不如你也帶孩子來長流看看展遊教育專做中學而且是一百八千的實體小班那順便安ら疆一種都有女兒有限而且我們現在還有找寮優惠考堂二十五八千奧民費全免所以還在等時候快來報名吧", "brk": "Hook类型: 身份共鸣\n结构: 家长/学生采访 → 亮点总结 → 优惠号召\n为什么火: 用真实学员口碑建立信任，直击家长对补习效果的痛点。\n改编角度: 拍摄时让不同年级学生快问快答，放大“提分明显”的具体案例。", "my": "", "tags": "展优教育, 槟城中学补习, 2027招生", "bait": false, "type": "Video", "likes": 53, "comments": 0, "er": 10.17, "followers": 521, "date": "2026-11-08", "url": "https://www.instagram.com/p/DfdtrvnvrEQ/", "video": true, "ratio": 0, "score": 10.17, "status": "未处理", "x": 1.0}, {"id": "Dgr9GjlgAs1", "tracker": "XYUEN 竞对", "competitor": "bridgingexcellence_edu", "caption": "补习中心合不合适，走进来看一眼就知道 🏫\n\n这是展优教育 Open Day 当天的画面。\n爸爸妈妈带着孩子来参观，看环境、和老师面对面聊。\n\n想知道展优适不适合孩子？\n欢迎预约时间，带孩子上来中心看看：\n\n展优2027招生，三大福利给到满👇\n\n💰 首个月学费最高扣25%，RM90报名费直接免！\n兄弟姐妹一起报名，符合条件还能叠加优惠！\n\n📚 放学了，爸爸妈妈还没放工？\n可以先安排孩子来免费的Student Lounge做功课、温习，接送时间一起安排好。\n\n🎁 朋友也在找补习？\n每成功推荐一科，可获RM25学费回扣！还有回馈大抽奖，详情稍后公布！\n\n我们专教中学，全部实体小班，每班最多20位。\n想了解老师怎样教、环境适不适合？带孩子来开放日，亲自看看再决定！\n\n📍 Sungai Ara｜Jelutong\n两间分行名额有限，先到先得！\n\n📲 现在就WhatsApp我们，问课程、查班位、预约开放日！\n👉 https://wa.me/60103745123\n\n早鸟优惠至2026年12月31日，仅限新生。学费折扣依报读方案而定，只限首月，教材费另计。推荐回扣于朋友连续缴费的第3个月适用。\n\n#展优教育 #槟城中学补习 #2027招生 #SungaiAra #Jelutong", "transcript": "구독과 좋아요는 필수!", "brk": "Hook类型: 痛点直击\n结构: 开放日实景展示 → 核心福利抛出 → 互动转化引导\n为什么火: 用限时折扣与免费托管精准击中家长焦虑，降低试错成本。\n改编角度: 突出“探店式”视角，结合具体省钱福利，吸引同城家长预约。", "my": "做自媒体拍视频，最怕的不是没人看，而是你辛辛苦苦剪出来的片子，播放量卡在两百就不动了。如果你现在也遇到这个瓶颈，先别急着怀疑自己，花三十秒听我讲个真实的小方法。\n\n上个星期，我后台收到一个学员的私信。他跟我说，他的账号内容其实很有料，但就是抓不住观众的眼球，点赞和评论少得可怜。我点进他的主页看了一眼，问题其实很简单，就是开头没有在三秒内说清楚，这期视频能帮观众解决什么具体问题。\n\n我们做内容的人，常常陷入自嗨，总觉得把自己知道的全倒出来就是好视频。但观众没有耐心听你铺垫。所以，从今天开始，试着把你的开头换成一个具体的痛点场景。比如你想讲涨粉，就直接告诉对方，为什么你的粉丝看了不关注。\n\n如果你现在也觉得账号做得很累，不知道下一步该怎么调整，我把这几个月实测有效的方法整理成了一份小清单。你可以在评论区留个言，或者直接来找我，我们花几分钟一起看看到底卡在哪里。", "tags": "展优教育, 槟城中学补习, 2027招生, SungaiAra, Jelutong", "bait": false, "type": "Video", "likes": 46, "comments": 0, "er": 8.83, "followers": 521, "date": "2026-12-08", "url": "https://www.instagram.com/p/Dgr9GjlgAs1/", "video": true, "ratio": 0, "score": 8.83, "status": "未处理", "x": 0.9}, {"id": "DgfK3o0nYB3", "tracker": "XYUEN 竞对", "competitor": "bridgingexcellence_edu", "caption": "孩子上课好像都听懂，一做功课就卡住？\n\n大班老师顾不到，孩子又不敢开口问….\n\n等到考试成绩出来才发现问题，往往已经追得很辛苦。😥\n\n2027新学年快到了，不如趁现在先打好基础👇\n\n【📚 展优教育｜100%实体小班】\n老师可以照顾到每个孩子，教学生动有趣\n\n🔥 新生报名：首月学费最高扣25%\n📚 旧生加科：新增科目首月扣30%\n🙌 介绍朋友：每成功推荐一科，回扣RM25学费\n\n📍 Sungai Ara｜Jelutong 2间分行\n\n新生早鸟优惠到 今年12月31日而已，名额有限，先到先得！\n\n赶快WhatsApp 我们了解更多🥳\n👉🏻 https://wa.me/60103745123\n\n#展优教育 #2027招生 #槟城中学补习 #SungaiAra #Jelutong", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 抛出孩子上课懂做作业卡住的痛点 → 导出2027年早做准备 → 给出展优教育小班及优惠福利\n为什么火: 精准击中家长对孩子“表面听懂实际不会”的焦虑，结合限时折扣促成行动。\n改编角度: 盘点自媒体新手最容易踩的3大误区，顺势推出你的社群或课程早鸟优惠。", "my": "孩子上课好像什么都听懂了，怎么一回到家做作业就卡壳？其实不是孩子不用心，而是大班教学老师真的很难照顾到每个人，孩子遇到不懂的地方又不好意思举手问。等到每次考试卷子发下来，分数不好看的时候，想再去追就真的很吃力了。如果你也正为孩子的学习进度发愁，不妨看看现在的学习状态是不是该调整一下了。我们一直坚持做真正的小班教学，让每一位坐在教室里的孩子都能被老师看到，把基础的知识点一点点揉碎了讲清楚，让孩子不仅能听懂，还能真正学会举一反三。如果你想给孩子找个能真正跟上节奏、不掉队的地方，现在就可以了解看看，点击下方的链接来和我们聊聊吧。", "tags": "展优教育, 2027招生, 槟城中学补习, SungaiAra, Jelutong", "bait": false, "type": "Image", "likes": 21, "comments": 0, "er": 4.03, "followers": 521, "date": "2026-12-03", "url": "https://www.instagram.com/p/DgfK3o0nYB3/", "video": false, "ratio": 0, "score": 4.03, "status": "未处理", "x": 0.4}, {"id": "DfeqGA0ICem", "tracker": "XYUEN 竞对", "competitor": "chuangsiolympiadmath", "caption": "🎉 槟城家长注意！创思奥数 OPEN DAY 来啦！ 🎉\n\n🧠 孩子的数学能力，到底处于什么水平？\n🤔 会计算，就代表数学真的好吗？\n💡 孩子的逻辑思维、分析能力，又有多强呢？\n\n这一次，创思奥数邀请家长带孩子一起来体验！😍\n\n🔥 全场免费参与！FREE ENTRY！\n\n🎯 OPEN DAY 有什么好玩？\n\n📝 ① 免费数学能力测评\n通过适龄数学题目，了解孩子目前的数学基础与解题能力！\n\n🧩 ② 趣味数学游戏挑战\n让孩子边玩边思考，体验数学的乐趣！\n\n🏆 ③ 数学等级评估\n了解孩子适合哪个奥数等级，以及接下来可以如何提升！\n\n👨‍👩‍👧 ④ 免费家长教育咨询\n老师现场分享孩子的学习情况，并介绍适合的数学学习方向，包括奥数、KBAT数学思维及中学数学课程。\n\n✨ 不只是来参观，更是一次了解孩子数学能力的机会！\n\n📍 活动详情\n🏫 地点：创思奥数 Chuang Si Olympiad Math\n📌 Jelutong, Penang 槟城日落洞\n📅 日期：22/11/2026（星期日）\n⏰ 时间：9:00 AM – 2:00 PM\n🎓 对象：小学 P1–P6 | 中学 F1–F3\n🎟️ 费用：完全免费！\n\n❤️ 不管孩子数学成绩好不好，都欢迎来！\n\n我们希望每个孩子都能发现：\n原来数学不只是考试，还可以这么有趣！🌟\n\n📣 家长们，带孩子来创思走走吧！\n\n📲 想参加？现在就 WhatsApp 刘老师报名！\n\n👨‍🏫 WhatsApp 刘老师\n📲 010-987 0081 💛\n\n只需发送 「OPEN DAY + 孩子年级」，即可咨询报名！\n\n👇 也欢迎 Tag 其他槟城家长，一起来体验！\n\n#创思奥数 #ChuangSiOlympiadMath #PenangOpenDay #槟城数学班 #Jelutong 奥林匹克数学 KBAT数学思维 槟城家长 数学能力测评 PenangKids", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 抛出痛点疑问 → 预告免费活动 → 罗列四大亮点 → 给出报名行动呼吁\n为什么火: 精准击中槟城家长对孩子数学水平的焦虑，并以全场免费的低门槛福利促成转化。\n改编角度: 聚焦本地家长教育焦虑，推出限时免费测评与咨询活动引流私域。", "my": "如果你总觉得孩子做数学题只会死记硬背公式，换个题型就不会转弯，那你一定要听我说完。很多时候，我们以为孩子是粗心，其实是思维被卡在了一个固定的地方。\n\n上个周末，我带着身边的几个家长朋友，去参加了一个线下的数学思维体验活动。现场的老师没有一上来就讲大道理，而是带着孩子们通过几个动手的小游戏，去拆解那些看起来很复杂的逻辑题。我当时站在旁边看，发现很多平时对数学提不起兴趣的孩子，居然为了解开一个小关卡，主动开始动脑子想办法了。\n\n这个活动其实挺适合那些想了解孩子真实数学水平的家长。现场不仅有针对不同年龄段的思维能力测评，能帮你摸清孩子到底是卡在计算上，还是卡在审题和逻辑上，最重要的是，专业老师会根据孩子当场的表现，给出一对一的分析。\n\n如果你最近也正在头疼孩子的数学学习，不知道下一步该怎么帮他提升，不妨带孩子去现场感受一下这种不一样的解题思路。具体的活动时间和地点，我都整理在下方的说明里了，有兴趣的家长可以自己去看看。", "tags": "创思奥数, ChuangSiOlympiadMath, PenangOpenDay, 槟城数学班, Jelutong", "bait": false, "type": "Carousel", "likes": 13, "comments": 0, "er": 0.88, "followers": 1473, "date": "2026-11-08", "url": "https://www.instagram.com/p/DfeqGA0ICem/", "video": false, "ratio": 0, "score": 0.88, "status": "未处理", "x": 2.6}, {"id": "Deo-vTwIiqm", "tracker": "XYUEN 竞对", "competitor": "golearn.education", "caption": "Honest talk: helping our kids with English isn’t easy! 😅\n\nFrom screen time battles to essay freeze-ups, which one is your biggest headache right now?\n\n1️⃣ Vocabulary & reading\n2️⃣ Essay writing\n3️⃣ Accent / grammar anxiety\n\nDrop a 1, 2, or 3 below! 👇\n\n#tuitioncentre #english #hometuition #physicalclass #primaryschoolteacher", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 坦白现状 → 列举具体痛点 → 引导数字互动\n为什么火: 精准切中家长辅导英文的焦虑，用选择题降低互动门槛\n改编角度: 盘点自媒体人日更的三大崩溃瞬间，让同行数字投票引发共鸣", "my": "做自媒体的家长和创作者，最近是不是经常遇到这样的情况：你想认真拍一条干货视频，结果写脚本的时候卡在屏幕前两小时，好不容易发出去，播放量还是只有个位数。\n\n你是不是也经常在几个问题里纠结：\n\n第一，不知道到底该拍什么主题才能吸引人。\n第二，写文案的时候总觉得话太平淡，抓不住观众的注意力。\n第三，看着别人一条视频涨粉几百上千，自己却连基础的完播率都拿不到。\n\n如果你也遇到了这三个问题中的某一个，在评论区告诉我，我们一条一条来拆解和解决。", "tags": "tuitioncentre, english, hometuition, physicalclass, primaryschoolteacher", "bait": false, "type": "Image", "likes": 2, "comments": 0, "er": 0.36, "followers": 553, "date": "2026-10-18", "url": "https://www.instagram.com/p/Deo-vTwIiqm/", "video": false, "ratio": 0, "score": 0.36, "status": "未处理", "x": 2.0}, {"id": "Dea7My7iSlI", "tracker": "XYUEN 竞对", "competitor": "chuangsiolympiadmath", "caption": "🌟 数学思维不是一天培养的，而是一步一步累积出来的！ 🧠\n\n🚀 创思奥数｜小学 Level 1–6 完整学习规划\n\n从数学启蒙到高阶挑战，让孩子循序渐进，建立扎实的数学思维能力！\n\n📚 我们注重的不只是答案，更是孩子的思考过程！\n\n✅ 七大核心数学思维模块\n✅ 系统化学习，循序渐进\n✅ 培养观察、逻辑与推理能力\n✅ 学会分析问题，举一反三\n✅ 根据孩子程度安排适合的 Level\n\n💡 学奥数，不是为了做更多题，而是学会用不同方法解决问题！\n\n家长如何规划 小学一年级至六年级奥数培训呢？ \n欢迎滴滴【奥数思维】 我把完整教程发给你\n\n#创思奥数[话题]# #数学思维[话题]# #小学奥数[话题] Penang[话题] 蔡叔叔教数学[话题]", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 痛点引入 → 规划展示 → 核心优势 → 领取福利\n为什么火: 击中家长对孩子数学规划的焦虑，提供现成解决方案。\n改编角度: 结合自媒体成长痛点，推出“小白到大咖的账号运营完整规划”。", "my": "很多家长总觉得，孩子学数学就是刷题背公式，其实真不是这样。我最近跟很多做自媒体的朋友交流，发现大家都有个误区，总觉得内容要天天追热点。其实做账号跟孩子学数学一样，底层逻辑没搞懂，发再多也是白搭。\n\n我把小学阶段的内容拆解成了七个核心模块，从最基础的观察力培养，到后面的逻辑推理，其实都有迹可循。你不需要让孩子每天坐在桌子前面刷几百道题，而是要带他去看问题背后的思考过程。比如遇到一个复杂的选题，你是直接把答案告诉他，还是引导他换个角度去拆解。\n\n如果你现在做账号也觉得没有方向，不知道内容该怎么规划，我整理了一份适合各阶段的自媒体内容搭建指南。你可以在评论区留言，我把这份详细的拆解步骤发给你。", "tags": "创思奥数, 数学思维, 小学奥数", "bait": false, "type": "Carousel", "likes": 5, "comments": 0, "er": 0.34, "followers": 1473, "date": "2026-10-13", "url": "https://www.instagram.com/p/Dea7My7iSlI/", "video": false, "ratio": 0, "score": 0.34, "status": "未处理", "x": 1.0}, {"id": "DgZxBadB1Zj", "tracker": "XYUEN 竞对", "competitor": "chuangsiolympiadmath", "caption": "🔥 百分数挑战！\n这道题看似简单，却很容易做错！\n你能避开陷阱，算出正确答案吗？🤔\n💡 解题关键：找准单位“1”！\n🎬 点击视频，看看你答对了吗？\n\nhttps://t.me/+7Yoish3AS643NjRl1\n\n创思奥数交流群👇\nhttps://www.facebook.com/share/g/15Xb1CGwfx/\n\n创思奥数交流群👇\nhttps://chat.whatsapp.com/LH6dji6EzMHJceEuelZYrq\n\n#创思奥数 #奥数培训班 #槟城奥数 #家长必看 \n#培养逻辑思维 #百分数", "transcript": "提难哭了90%的学生一件商品我们用一条线段表示它的成本卖100元可以赚25%就在画一条线段表示售价100多出来的这部分就是成本的25%那么成本也就是单位1等于100除以1加25%的盒等于80我们再画一条线段表示120元并与成本80元对比求可以赚百分之几就是比成本多出来的40元占成本的百分比记得点赞关注哦", "brk": "Hook类型: 痛点直击\n结构: 抛出易错题 → 线段图拆解 → 得出正确答案\n为什么火: 用直观线段图把复杂百分数问题瞬间讲明白，踩中家长和学生痛点\n改编角度: 自媒体可针对粉丝常错的运营知识点，用可视化图表快速拆解并给解法", "my": "很多做自媒体的朋友在写账号定位的时候都被难住了，觉得这事太抽象根本无从下手。其实很简单，我们用一条线段来把这个过程拆解清楚。假设你现在的粉丝基数是一条基准线，你发了一条新视频获得了百分之二十五的增粉。那这条增粉的线段就代表了你的涨粉率。在这个基础上，如果你的目标是再拉高一个台阶，达到更高的播放量，很多人直接就懵了，不知道该怎么调整选题。其实关键是要找到你账号里真正起作用的那条基准线。你把最近爆过的视频和播放量最低的视频放在一起对比，看看多出来的互动到底是哪个环节带来的。把这个底层逻辑理顺了，你每天更新的时候就知道该从哪个角度切入。如果你最近做内容也总是找不到方向，不妨把你的账号情况发给我，我们一起来拆解看看。", "tags": "创思奥数, 奥数培训班, 槟城奥数, 家长必看, 培养逻辑思维, 百分数", "bait": false, "type": "Video", "likes": 4, "comments": 0, "er": 0.27, "followers": 1473, "date": "2026-12-01", "url": "https://www.instagram.com/p/DgZxBadB1Zj/", "video": true, "ratio": 0, "score": 0.27, "status": "未处理", "x": 0.8}, {"id": "DghhUW9Sf8a", "tracker": "XYUEN 竞对", "competitor": "golearn.education", "caption": "Six subjects are affected by the SPM 2026 examination paper leak: \n❗️Mathematics\n❗️Sejarah\n❗️Biology\n❗️Perniagaan\n❗️Science \n❗️Physics", "transcript": "", "brk": "Hook类型: 痛点直击+焦虑制造\n结构: 抛出大事件（泄题科目） → 罗列具体学科 → 引发受众恐慌与讨论\n为什么火: 利用马来西亚SPM大考泄题的敏感话题，精准踩中考生与家长的焦虑神经。\n改编角度: 盘点你所在垂直领域即将到来的重大政策或行业危机，引发目标群体关注。", "my": "你每天刷那么多自媒体教程，为什么账号还是做不起来，问题其实根本不在你不够努力。\n\n很多新手做账号最大的误区，就是总觉得选题不够高级，内容不够吸睛。其实真正能帮你的，是那些最基础的选题规划和落地步骤。你得学会把日常看到的痛点，拆解成观众愿意看、能听懂的画面。\n\n我建议你今天就把手头的内容停下来，花半小时重新梳理一下你的受众每天最头疼的实际问题是什么。然后把这些问题拆成三个具体的解决步骤拍出来。\n\n如果你现在做内容也经常觉得没方向，可以在评论区留下你的领域，我来帮你拆解。", "tags": "", "bait": false, "type": "Image", "likes": 1, "comments": 0, "er": 0.18, "followers": 553, "date": "2026-12-04", "url": "https://www.instagram.com/p/DghhUW9Sf8a/", "video": false, "ratio": 0, "score": 0.18, "status": "未处理", "x": 1.0}, {"id": "Dejy5UcoveT", "tracker": "XYUEN 竞对", "competitor": "golearn.education", "caption": "Haze forces postponement of UASA next week 😷\n\n#jerebu #indonesia #uasa #exam #primaryschool", "transcript": "", "brk": "Hook类型: 痛点直击\n结构: 突发事件(雾霾) → 官方动作(延期考试) → 影响人群(学生/家长)\n为什么火: 紧贴马来西亚近期雾霾时事，精准切中中小学生和家长对考试变动的焦虑。\n改编角度: 盘点近期影响自媒体创作者的平台政策突变，提供应对指南。", "my": "昨天我翻后台私信，看到好几个做教育和本地资讯的同行都在问，烟霾越来越严重，学校考试到底延不延期。其实不光是你们，我查了一下官方最新通知，下周的期末统考确实因为空气质量问题临时调整了。很多家长一听到考试延期，第一反应是松了一口气，觉得孩子能多复习几天了。但站在做内容的角度，我建议你今天立刻做一件事。你不需要去预测考试什么时候恢复，而是马上拍一条视频，给家长提供一份在家复习的急救指南。因为对家长来说，考试一延期，原本紧凑的节奏全乱了，他们现在最焦虑的不是考不考，而是这几天在家该怎么盯着孩子。你把这个焦虑点抓住了，内容自然就有人看。如果你最近也在愁不知道拍什么，点个关注，我带你每天拆解一个本地家长的真实需求。", "tags": "jerebu, indonesia, uasa, exam, primaryschool", "bait": false, "type": "Image", "likes": 1, "comments": 0, "er": 0.18, "followers": 553, "date": "2026-10-16", "url": "https://www.instagram.com/p/Dejy5UcoveT/", "video": false, "ratio": 0, "score": 0.18, "status": "未处理", "x": 1.0}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://uqtvdoswixxhgvnahwis.supabase.co';
+const ANON = 'sb_publishable_Hn8Gy7oFgay4DvajCrQMmQ_PxusIIds';
+document.getElementById('updated').textContent = '数据更新于 2026-12-11 11:48 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
